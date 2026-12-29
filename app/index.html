@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The server replaces this address per request with the path back to the app root. -->
+    <base href="./" />
     <title>Camera Assistant</title>
-    <script type="module" src="./src/ca-app.ts"></script>
+    <link rel="stylesheet" href="./src/theme.css" />
+    <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
     <ca-app></ca-app>

@@ -6,7 +6,7 @@ It talks to the [Camera Assistant server](https://github.com/camera-assistant/ca
 
 ## Status
 
-The project has just started. The repository holds the project setup, the API client and an app that shows only its name and version. There is nothing to install yet.
+The project has just started. The repository holds the project setup, the API client and the frame of the app: navigation, theme and sign-in. The pages are still empty. There is nothing to install yet.
 
 The plan and the open tasks are in the [backlog](https://github.com/camera-assistant/backlog).
 
@@ -20,7 +20,9 @@ The plan and the open tasks are in the [backlog](https://github.com/camera-assis
 
 `app` may import from both packages. `packages/components` may import only types from `packages/api`, and nothing from `app`. `packages/api` imports from neither. The linter checks this.
 
-All text of the app is in `app/src/translations/en.json`.
+All text of the app is in `app/src/translations/en.json`. The colours, for light and dark, are in `app/src/theme.css`.
+
+The build may not contain Font Awesome's icons, because of their licence, and the app loads nothing from another server. Web Awesome has some of these icons built in and fetches the others, so the build replaces its two icon libraries with `app/src/system-icons.ts` and `app/src/default-icons.ts`.
 
 ## Development
 
@@ -33,6 +35,18 @@ Use the Node.js version in `.nvmrc` and install the dependencies with `npm ci`. 
 | `npm test`          | runs the unit tests                             |
 | `npm run build`     | builds the app into `dist/` and checks its URLs |
 
+### Run it against a server
+
+Start a [Camera Assistant server](https://github.com/camera-assistant/camera-assistant) with its API on, then run:
+
+```sh
+CA_SERVER=http://127.0.0.1:18557 npm run dev
+```
+
+`CA_SERVER` is the address of the server's API. The one above is the default. Vite prints the address of the app, and passes `ws` and `setup` on to the server.
+
+### The server's schema
+
 The types in `packages/api/src/schema.ts` are a copy of the server's schema. To update them, run `npm run sync-schema -- <path to a server checkout>`. Do not edit the file by hand.
 
 ## How the server picks up the build
@@ -41,6 +55,7 @@ The types in `packages/api/src/schema.ts` are a copy of the server's schema. To 
 - The server image pins one frontend version and copies the files in.
 - The server serves these files. It does not build them.
 - Every URL in the build is relative, so the app also works under a path prefix, such as Home Assistant's ingress.
+- The server answers every address of the app, such as `/cameras/front-door`, with `index.html`. In it, it replaces the address in `<base href="./">` with the path back to the app root. `baseHref()` in `scripts/base-href.ts` has the rule.
 
 ## License
 

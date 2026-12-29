@@ -6,11 +6,13 @@ test("returns the text for a key", () => {
 });
 
 test("fills in the values", () => {
-  expect(localize("app.version", { version: "1.2.3" })).toBe("Version 1.2.3");
+  expect(localize("session.token_name", { browser: "Firefox" })).toBe(
+    "Web interface (Firefox)",
+  );
 });
 
 test("keeps a placeholder that has no value", () => {
-  expect(localize("app.version")).toBe("Version {version}");
+  expect(localize("session.token_name")).toBe("Web interface ({browser})");
 });
 
 test("accepts only keys from the translation file", () => {
