@@ -36,6 +36,8 @@ jobs:
       - run: npm run build
       - name: Pack dist/
         run: |
+          # The archive is handed on by itself, so it carries the project's licence.
+          cp LICENSE dist/
           archive="camera-assistant-frontend-${GITHUB_REF_NAME#v}.tar.gz"
           tar -czf "$archive" -C dist .
           sha256sum "$archive" > "$archive.sha256"

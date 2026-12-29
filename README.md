@@ -35,7 +35,7 @@ Use the Node.js version in `.nvmrc` and install the dependencies with `npm ci`. 
 
 ## How the server picks up the build
 
-- A version tag such as `v0.1.0` creates a [release](https://github.com/camera-assistant/frontend/releases) with `camera-assistant-frontend-0.1.0.tar.gz`, the contents of `dist/`, and a `.sha256` file to check it.
+- A version tag such as `v0.1.0` creates a [release](https://github.com/camera-assistant/frontend/releases) with `camera-assistant-frontend-0.1.0.tar.gz`, the contents of `dist/` and the licence, and a `.sha256` file to check it.
 - The server image pins one frontend version and copies the files in.
 - The server serves these files. It does not build them.
 - Every URL in the build is relative, so the app also works under a path prefix, such as Home Assistant's ingress.
