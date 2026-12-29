@@ -86,6 +86,17 @@ test("sends the next command after the reply to the previous one", async () => {
   await second;
 });
 
+test("an empty result arrives as undefined, an empty list stays a list", async () => {
+  await connect();
+  const removed = client.command("cameras/remove", { id: "1" });
+  await server.connection.reply();
+  await expect(removed).resolves.toBeUndefined();
+
+  const cameras = client.command("cameras/list");
+  await server.connection.reply([]);
+  await expect(cameras).resolves.toEqual([]);
+});
+
 test("does not try again after a refused login", async () => {
   client.connect();
   await server.connection.greet();

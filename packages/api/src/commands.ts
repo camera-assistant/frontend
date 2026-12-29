@@ -29,7 +29,7 @@ export type CommandArgs<C extends Request["command"]> = Extract<
 export type CreatedToken = Extract<Output, { token: string }>;
 
 /**
- * The result of each command. `void` stands for the server's empty object.
+ * The result of each command. The server's empty object arrives as `undefined`.
  */
 export interface CommandResults {
   "auth/token_create": CreatedToken;

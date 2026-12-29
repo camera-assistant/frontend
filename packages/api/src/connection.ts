@@ -106,7 +106,8 @@ export class Connection {
     if ("error_code" in reply) {
       request.reject(new APIError(reply.error_code, reply.details));
     } else {
-      request.resolve(reply.result);
+      // The server's empty object means that there is no result.
+      request.resolve(isEmptyObject(reply.result) ? undefined : reply.result);
     }
   }
 
@@ -116,4 +117,13 @@ export class Connection {
     this._requests = [];
     for (const { reject } of requests) reject(new ConnectionError());
   }
+}
+
+function isEmptyObject(value: unknown): boolean {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length === 0
+  );
 }
