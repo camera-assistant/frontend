@@ -1,0 +1,32 @@
+{
+  "name": "camera-assistant-frontend",
+  "version": "0.0.0-dev",
+  "private": true,
+  "description": "The web interface of Camera Assistant",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/api",
+    "packages/components",
+    "app"
+  ],
+  "scripts": {
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "typecheck": "tsc && tsc -p packages/api && tsc -p packages/components && tsc -p app",
+    "test": "vitest run",
+    "build": "vite build && node scripts/check-relative-urls.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-lit": "^2.4.0",
+    "eslint-plugin-wc": "^3.1.1",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

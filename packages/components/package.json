@@ -1,0 +1,9 @@
+{
+  "name": "@camera-assistant/components",
+  "version": "0.0.0-dev",
+  "private": true,
+  "description": "Reusable web components of Camera Assistant",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts"
+}

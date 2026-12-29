@@ -1,0 +1,11 @@
+{
+  "name": "@camera-assistant/app",
+  "version": "0.0.0-dev",
+  "private": true,
+  "description": "The Camera Assistant web app: pages, navigation and settings",
+  "license": "Apache-2.0",
+  "type": "module",
+  "dependencies": {
+    "lit": "^3.3.3"
+  }
+}
