@@ -6,7 +6,7 @@ It talks to the [Camera Assistant server](https://github.com/camera-assistant/ca
 
 ## Status
 
-The project has just started. The repository holds the project setup and an app that shows only its name and version. There is nothing to install yet.
+The project has just started. The repository holds the project setup, the API client and an app that shows only its name and version. There is nothing to install yet.
 
 The plan and the open tasks are in the [backlog](https://github.com/camera-assistant/backlog).
 
@@ -32,6 +32,8 @@ Use the Node.js version in `.nvmrc` and install the dependencies with `npm ci`. 
 | `npm run typecheck` | runs the TypeScript compiler without output     |
 | `npm test`          | runs the unit tests                             |
 | `npm run build`     | builds the app into `dist/` and checks its URLs |
+
+The types in `packages/api/src/schema.ts` are a copy of the server's schema. To update them, run `npm run sync-schema -- <path to a server checkout>`. Do not edit the file by hand.
 
 ## How the server picks up the build
 
