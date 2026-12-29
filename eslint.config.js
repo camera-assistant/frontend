@@ -45,7 +45,7 @@ export default defineConfig(
  */
 function forbidImports(...restrictions) {
   const patterns = restrictions.map(({ folders, ...options }) => ({
-    regex: `^(@camera-assistant/|(\\.\\./)+(packages/)?)(${folders})(/|$)`,
+    regex: `^(@camera-assistant/|(\\./)*(\\.\\./)+(packages/)?)(${folders})(/|$)`,
     ...options,
   }));
   return {
