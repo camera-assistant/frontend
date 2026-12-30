@@ -3,7 +3,7 @@ import { Connection, type WebSocketConstructor } from "./connection";
 import { ConnectionError, SchemaVersionError } from "./errors";
 import type {
   Camera,
-  Event as CameraEvent,
+  Event as ServerEvent,
   Edit,
   Input,
   Login,
@@ -33,7 +33,7 @@ export type ConnectionState =
 
 export type ConnectionStateListener = (state: ConnectionState) => void;
 
-export type CameraEventListener = (event: CameraEvent) => void;
+export type ServerEventListener = (event: ServerEvent) => void;
 
 export interface ClientOptions {
   /**
@@ -69,7 +69,7 @@ export class CameraAssistantClient {
   private readonly _url: string;
   private readonly _webSocket: WebSocketConstructor;
   private readonly _stateListeners = new Set<ConnectionStateListener>();
-  private readonly _cameraListeners = new Set<CameraEventListener>();
+  private readonly _eventListeners = new Set<ServerEventListener>();
   private _state: ConnectionState = "disconnected";
   private _error: unknown = null;
   private _serverInfo: ServerInfo | null = null;
@@ -115,7 +115,7 @@ export class CameraAssistantClient {
     const connection = new Connection(this._webSocket, this._url, {
       greeted: (info) => void this._start(connection, info),
       event: (event) => {
-        for (const listener of this._cameraListeners) listener(event);
+        for (const listener of this._eventListeners) listener(event);
       },
       lost: () => this._reconnectLater(),
     });
@@ -154,19 +154,19 @@ export class CameraAssistantClient {
   }
 
   /**
-   * Calls the listener for every camera that is added, updated or removed. Returns a function that
-   * removes the listener.
+   * Calls the listener for every event of the server, such as a camera that is added, updated or
+   * removed. Returns a function that removes the listener.
    *
-   * An event only names the camera. Events are missed while there is no connection, so fetch the
-   * cameras again each time the state becomes `connected`. Add the listener before fetching them,
-   * then no change falls in between.
+   * An event only names what changed. Events are missed while there is no connection, so fetch the
+   * data again each time the state becomes `connected`. Add the listener before fetching, then no
+   * change falls in between.
    */
-  onCameraEvent(listener: CameraEventListener): Unsubscribe {
-    this._cameraListeners.add(listener);
+  onEvent(listener: ServerEventListener): Unsubscribe {
+    this._eventListeners.add(listener);
     if (this._connection && this._state === "connected") {
       this._subscribe(this._connection);
     }
-    return () => this._cameraListeners.delete(listener);
+    return () => this._eventListeners.delete(listener);
   }
 
   /**
@@ -218,7 +218,7 @@ export class CameraAssistantClient {
   }
 
   private _subscribe(connection: Connection): void {
-    if (this._subscribed || this._cameraListeners.size === 0) return;
+    if (this._subscribed || this._eventListeners.size === 0) return;
     this._subscribed = true;
     connection.request("subscribe_events", {}).catch(() => {
       // Without the subscription the listeners would silently miss events.

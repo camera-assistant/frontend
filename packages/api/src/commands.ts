@@ -1,5 +1,6 @@
 import type {
   Camera,
+  HealthItem,
   Line,
   Output,
   Request,
@@ -42,5 +43,7 @@ export interface CommandResults {
   // The camera when it is replaced, nothing for the other edits.
   "cameras/update": Camera | void;
   "cameras/remove": void;
+  "health/get": HealthItem[];
   "logs/get": Line[];
+  "logs/set_level": void;
 }

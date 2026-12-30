@@ -96,6 +96,14 @@ test.each(["camera_added", "camera_updated", "camera_removed"] as const)(
   },
 );
 
+test("leaves the cameras as they are on another event", async () => {
+  await answer([frontDoor]);
+
+  const sent = server.connection.commands.length;
+  await server.connection.sendEvent({ event: "health_changed", data: {} });
+  expect(server.connection.commands.length).toBe(sent);
+});
+
 test("fetches the cameras again after a lost connection", async () => {
   await answer([frontDoor]);
 

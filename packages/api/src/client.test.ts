@@ -5,7 +5,7 @@ import {
   ConnectionError,
   SchemaVersionError,
   type Camera,
-  type CameraEvent,
+  type ServerEvent,
   type CameraInput,
   type ConnectionState,
   type LoginArgs,
@@ -21,7 +21,7 @@ const input: CameraInput = {
   streams: { main: "rtsp://camera.example/main" },
 };
 const camera: Camera = { ...input, id: "1", owner: "local" };
-const added: CameraEvent = { event: "camera_added", data: { id: "1" } };
+const added: ServerEvent = { event: "camera_added", data: { id: "1" } };
 
 let server: FakeServer;
 let login: ReturnType<typeof vi.fn<() => LoginArgs | Promise<LoginArgs>>>;
@@ -155,8 +155,8 @@ test("delivers events and subscribes once", async () => {
 
   const first = vi.fn();
   const second = vi.fn();
-  const remove = client.onCameraEvent(first);
-  client.onCameraEvent(second);
+  const remove = client.onEvent(first);
+  client.onEvent(second);
   await server.connection.reply();
   await server.connection.sendEvent(added);
   remove();
@@ -171,7 +171,7 @@ test("delivers events and subscribes once", async () => {
 });
 
 test("subscribes before a command that is sent on connecting", async () => {
-  client.onCameraEvent(vi.fn());
+  client.onEvent(vi.fn());
   client.onStateChange((state) => {
     if (state === "connected") void client.command("cameras/list");
   });
@@ -187,7 +187,7 @@ test("subscribes before a command that is sent on connecting", async () => {
 });
 
 test("reconnects when the subscription is refused", async () => {
-  client.onCameraEvent(vi.fn());
+  client.onEvent(vi.fn());
   await connect();
   await server.connection.fail("internal_error", "Registry unavailable");
   expect(client.state).toBe("disconnected");
@@ -198,7 +198,7 @@ test("reconnects when the subscription is refused", async () => {
 
 test("logs in and subscribes again after a lost connection", async () => {
   const listener = vi.fn();
-  client.onCameraEvent(listener);
+  client.onEvent(listener);
   await connect();
   await server.connection.reply();
 

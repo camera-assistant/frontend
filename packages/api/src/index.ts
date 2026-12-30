@@ -6,10 +6,10 @@
 export {
   CameraAssistantClient,
   SCHEMA_VERSION,
-  type CameraEventListener,
   type ClientOptions,
   type ConnectionState,
   type ConnectionStateListener,
+  type ServerEventListener,
 } from "./client";
 export type {
   Command,
@@ -23,15 +23,19 @@ export type {
   Camera,
   Credentials as CameraCredentials,
   Edit as CameraEdit,
-  Event as CameraEvent,
   Input as CameraInput,
   Code as ErrorCode,
+  HealthItem,
+  HealthState,
+  LogLevel,
   Line as LogLine,
+  LogOverrides,
   Login as LoginArgs,
   Owner,
   Recording as RecordingPolicy,
   Mode as RecordingMode,
   Stream as RecordingStream,
+  Event as ServerEvent,
   ServerInfo,
   TokenInfo,
 } from "./schema";
