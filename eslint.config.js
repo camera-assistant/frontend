@@ -5,7 +5,7 @@ import { configs as wcConfigs } from "eslint-plugin-wc";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores(["dist/", "coverage/"]),
+  globalIgnores(["dist/", "coverage/", "packages/api/src/schema.ts"]),
   js.configs.recommended,
   {
     files: ["**/*.ts"],
