@@ -302,7 +302,10 @@ function playsHls(video: HTMLVideoElement): boolean {
 
 async function isReachable(url: string, signal: AbortSignal): Promise<boolean> {
   try {
-    return (await fetch(url, { method: "HEAD", signal })).ok;
+    // A server may refuse HEAD on media, so this asks for the file and stops the download.
+    const response = await fetch(url, { signal });
+    void response.body?.cancel();
+    return response.ok;
   } catch {
     return false;
   }

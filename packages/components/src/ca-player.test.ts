@@ -198,6 +198,19 @@ test.each([
   },
 );
 
+test("asks for the file itself, and leaves its content", async () => {
+  const response = new Response("video");
+  const cancel = vi.spyOn(response.body!, "cancel");
+  reachable.mockResolvedValue(response);
+  await play({ mp4: MP4 });
+  video().dispatchEvent(new Event("error"));
+  await settle();
+  const [url, request] = reachable.mock.calls[0] as [string, RequestInit];
+  expect(url).toBe(`http://host/prefix/${MP4}`);
+  expect(request.method).toBeUndefined();
+  expect(cancel).toHaveBeenCalledOnce();
+});
+
 test("reports a server that does not answer", async () => {
   reachable.mockRejectedValue(new TypeError("Failed to fetch"));
   await play({ mp4: MP4 });
