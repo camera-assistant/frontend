@@ -219,6 +219,27 @@ test("sends the parts back that the form does not show", async () => {
   });
 });
 
+test("no longer records a substream that is removed", async () => {
+  await show(
+    rtspCamera({
+      recording: { mode: "events", streams: ["main", "sub"], pre_roll: 7 },
+      streams: {
+        main: "rtsp://192.0.2.24:554/",
+        sub: "rtsp://192.0.2.25:554/",
+      },
+    }),
+  );
+  fill({ sub: "" });
+  await submit();
+
+  expect(request().args).toMatchObject({
+    camera: {
+      streams: { sub: null },
+      recording: { mode: "events", streams: ["main"], pre_roll: 7 },
+    },
+  });
+});
+
 test("never sends an address back that the server has masked", async () => {
   await show(rtspCamera({ streams: { main: MASKED, sub: `${MASKED}?****` } }));
   const message =
@@ -276,6 +297,20 @@ test("removes the saved user name and password after a question", async () => {
   expect(sent().length).toBe(2);
 });
 
+test("accepts a user name without a password once the saved ones are removed", async () => {
+  await show(rtspCamera());
+  await click(".forget");
+  await click(".confirm");
+  await reply();
+  fill({ username: "viewer" });
+  await submit();
+
+  expect(errors()).toEqual({});
+  expect(request().args).toMatchObject({
+    credentials: { username: "viewer", password: "" },
+  });
+});
+
 test("removes a camera after a question that names it", async () => {
   await show(rtspCamera());
   await click(".remove");
@@ -292,6 +327,17 @@ test("removes a camera after a question that names it", async () => {
   expect(closed).not.toHaveBeenCalled();
   await reply();
   expect(closed).toHaveBeenCalledOnce();
+});
+
+test("closes nothing when a removal ends after the dialog left the page", async () => {
+  await show(rtspCamera());
+  await click(".remove");
+  await click(".confirm");
+  dialog.remove();
+  await reply();
+
+  expect(sent()).toEqual(["cameras/remove"]);
+  expect(closed).not.toHaveBeenCalled();
 });
 
 test("goes back to the form when the user does not remove the camera", async () => {

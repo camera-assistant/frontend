@@ -454,10 +454,13 @@ export class CaCameraDialog extends LitElement {
 
   private async _remove(): Promise<void> {
     const id = this.camera!.id;
-    if (await this._run(() => this._client.command("cameras/remove", { id }))) {
-      // Close before the list shows that the camera is gone.
-      this._dispatchClose();
-    }
+    const removed = await this._run(() =>
+      this._client.command("cameras/remove", { id }),
+    );
+    // A dialog that the user closed meanwhile is off the page already.
+    if (!removed || !this.isConnected) return;
+    // Close before the list shows that the camera is gone.
+    this._dispatchClose();
   }
 
   private async _forget(): Promise<void> {
@@ -513,7 +516,7 @@ export class CaCameraDialog extends LitElement {
       errors.username = localize("camera.username_required");
     }
     // The server would replace the saved password with an empty one.
-    if (this.camera && username && !password) {
+    if (this.camera && !this._forgotten && username && !password) {
       errors.password = localize("camera.password_required");
     }
     return errors;
@@ -539,7 +542,16 @@ export class CaCameraDialog extends LitElement {
       main: this._text("main"),
       sub: this._text("sub") || null,
     };
-    return { ...common, source: "rtsp", streams };
+    // The server refuses to record a substream that the camera does not have.
+    const recorded = recording.streams.filter(
+      (stream) => stream !== "sub" || streams.sub,
+    );
+    return {
+      ...common,
+      recording: { ...recording, streams: recorded },
+      source: "rtsp",
+      streams,
+    };
   }
 
   /**
