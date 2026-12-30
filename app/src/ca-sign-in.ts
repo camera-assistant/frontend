@@ -5,6 +5,7 @@ import type WaInput from "@home-assistant/webawesome/dist/components/input/input
 import { mdiVideoOutline } from "@mdi/js";
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
+import { buttonStyles, fieldStyles } from "./form-styles";
 import { iconSource } from "./icons";
 import { localize } from "./localize";
 import type { Credentials } from "./session";
@@ -17,95 +18,61 @@ import type { Credentials } from "./session";
  */
 @customElement("ca-sign-in")
 export class CaSignIn extends LitElement {
-  static override styles = css`
-    :host {
-      min-height: 100vh;
-      min-height: 100dvh;
-      box-sizing: border-box;
-      padding: 16px;
-      display: grid;
-      grid-template-columns: minmax(0, 380px);
-      place-content: center;
-    }
-    main {
-      padding: 26px 24px 18px;
-      background: var(--card-background-color);
-      border: 1px solid var(--divider-color);
-      border-radius: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 18px;
-      color: var(--primary-color);
-      font-size: 16px;
-      font-weight: 500;
-    }
-    wa-icon {
-      width: 22px;
-      height: 22px;
-      font-size: 22px;
-    }
-    h1 {
-      margin: 0 0 16px;
-      font-size: 20px;
-      font-weight: 400;
-    }
-    .explanation {
-      margin: -8px 0 16px;
-      color: var(--secondary-text-color);
-      font-size: 13px;
-    }
-    .error {
-      margin: -4px 0 12px;
-      color: var(--error-color);
-      font-size: 13px;
-    }
+  static override styles = [
+    fieldStyles,
+    buttonStyles,
+    css`
+      :host {
+        min-height: 100vh;
+        min-height: 100dvh;
+        box-sizing: border-box;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: minmax(0, 380px);
+        place-content: center;
+      }
+      main {
+        padding: 26px 24px 18px;
+        background: var(--card-background-color);
+        border: 1px solid var(--divider-color);
+        border-radius: 12px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+        color: var(--primary-color);
+        font-size: 16px;
+        font-weight: 500;
+      }
+      wa-icon {
+        width: 22px;
+        height: 22px;
+        font-size: 22px;
+      }
+      h1 {
+        margin: 0 0 16px;
+        font-size: 20px;
+        font-weight: 400;
+      }
+      .explanation {
+        margin: -8px 0 16px;
+        color: var(--secondary-text-color);
+        font-size: 13px;
+      }
+      .error {
+        margin: -4px 0 12px;
+        color: var(--error-color);
+        font-size: 13px;
+      }
 
-    wa-input {
-      --wa-form-control-background-color: transparent;
-      --wa-form-control-border-width: 0;
-      --wa-form-control-height: 22px;
-      --wa-form-control-padding-inline: 0;
-      --wa-form-control-required-content: "";
-      --wa-focus-ring-width: 0;
-      margin-bottom: 12px;
-      padding: 7px 12px 8px;
-      border-bottom: 1px solid var(--secondary-text-color);
-      border-radius: 6px 6px 0 0;
-      background: var(--input-fill-color);
-      font-size: 15px;
-    }
-    wa-input::part(label) {
-      margin: 0;
-      color: var(--secondary-text-color);
-      font-size: 11px;
-      font-weight: 400;
-      line-height: 1.45;
-    }
-    wa-input:focus-within {
-      padding-bottom: 7px;
-      border-bottom: 2px solid var(--primary-color);
-    }
-    wa-input:focus-within::part(label) {
-      color: var(--primary-color);
-    }
-
-    .actions {
-      display: flex;
-      justify-content: flex-end;
-    }
-    wa-button {
-      --wa-form-control-height: 36px;
-      --wa-form-control-padding-inline: 16px;
-      font-size: 13px;
-    }
-    wa-button::part(button) {
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-  `;
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+    `,
+  ];
 
   /** The server is checking the user name and password. */
   @property({ type: Boolean }) busy = false;

@@ -1,5 +1,6 @@
 import {
   mdiChevronDown,
+  mdiClose,
   mdiCloseCircleOutline,
   mdiEyeOffOutline,
   mdiEyeOutline,
@@ -12,6 +13,7 @@ const icons: Record<string, string> = {
   "circle-xmark": mdiCloseCircleOutline,
   eye: mdiEyeOutline,
   "eye-slash": mdiEyeOffOutline,
+  xmark: mdiClose,
 };
 
 /**

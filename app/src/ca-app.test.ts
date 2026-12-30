@@ -14,6 +14,10 @@ vi.mock(
   () => ({}),
 );
 vi.mock(
+  "@home-assistant/webawesome/dist/components/dialog/dialog.js",
+  () => ({}),
+);
+vi.mock(
   "@home-assistant/webawesome/dist/components/input/input.js",
   () => ({}),
 );

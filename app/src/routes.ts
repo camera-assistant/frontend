@@ -1,7 +1,6 @@
 import type { RouteConfig } from "@lit-labs/router";
 import { html } from "lit";
 import { withBase } from "./base-path";
-import "./pages/camera";
 import "./pages/cameras";
 import "./pages/event";
 import "./pages/events";
@@ -13,10 +12,10 @@ import "./pages/settings";
  * The address of every page. A slash at the end is allowed.
  */
 export const routes: RouteConfig[] = [
-  route("/cameras", () => html`<ca-page-cameras></ca-page-cameras>`),
+  // One route, so the list stays when a camera opens on top of it.
   route(
-    "/cameras/:id",
-    ({ id }) => html`<ca-page-camera .cameraId=${id ?? ""}></ca-page-camera>`,
+    "/cameras{/:id}?",
+    ({ id }) => html`<ca-page-cameras .cameraId=${id}></ca-page-cameras>`,
   ),
   route("/events", () => html`<ca-page-events></ca-page-events>`),
   route(
