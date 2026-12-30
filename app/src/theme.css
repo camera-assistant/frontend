@@ -1,0 +1,106 @@
+@import "@home-assistant/webawesome/dist/styles/themes/default.css";
+
+/* The colour roles, with Home Assistant's names. */
+:root {
+  color-scheme: light dark;
+  --primary-color: #03a9f4;
+  --primary-background-color: #fafafa;
+  --card-background-color: #ffffff;
+  --primary-text-color: #141414;
+  --secondary-text-color: #5e5e5e;
+  --divider-color: rgba(0, 0, 0, 0.12);
+  --error-color: #db4437;
+  --success-color: #43a047;
+  --app-header-background-color: #03a9f4;
+  --app-header-text-color: #ffffff;
+  --input-fill-color: rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary-background-color: #111111;
+    --card-background-color: #1c1c1c;
+    --primary-text-color: #e1e1e1;
+    --secondary-text-color: #9b9b9b;
+    --divider-color: rgba(225, 225, 225, 0.12);
+    --app-header-background-color: #101e24;
+    --app-header-text-color: #e1e1e1;
+    --input-fill-color: rgba(255, 255, 255, 0.07);
+  }
+}
+
+/* Web Awesome's tokens, from the colour roles. Its own dark theme is not used. */
+:root {
+  --wa-font-family-body:
+    Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  --wa-color-surface-default: var(--primary-background-color);
+  --wa-color-surface-raised: var(--card-background-color);
+  --wa-color-surface-lowered: var(--input-fill-color);
+  --wa-color-surface-border: var(--divider-color);
+  --wa-color-text-normal: var(--primary-text-color);
+  --wa-color-text-quiet: var(--secondary-text-color);
+  --wa-color-text-link: var(--primary-color);
+  --wa-color-focus: var(--primary-color);
+
+  --wa-color-brand-fill-loud: var(--primary-color);
+  --wa-color-brand-fill-normal: color-mix(
+    in srgb,
+    var(--primary-color) 20%,
+    transparent
+  );
+  --wa-color-brand-fill-quiet: color-mix(
+    in srgb,
+    var(--primary-color) 10%,
+    transparent
+  );
+  --wa-color-brand-border-loud: var(--primary-color);
+  --wa-color-brand-border-normal: color-mix(
+    in srgb,
+    var(--primary-color) 50%,
+    transparent
+  );
+  --wa-color-brand-border-quiet: var(--divider-color);
+  --wa-color-brand-on-loud: #ffffff;
+  --wa-color-brand-on-normal: var(--primary-color);
+  --wa-color-brand-on-quiet: var(--primary-color);
+
+  --wa-color-neutral-fill-loud: var(--primary-text-color);
+  --wa-color-neutral-fill-normal: var(--divider-color);
+  --wa-color-neutral-fill-quiet: var(--input-fill-color);
+  --wa-color-neutral-border-loud: var(--secondary-text-color);
+  --wa-color-neutral-border-normal: var(--divider-color);
+  --wa-color-neutral-border-quiet: var(--divider-color);
+  --wa-color-neutral-on-loud: var(--primary-background-color);
+  --wa-color-neutral-on-normal: var(--primary-text-color);
+  --wa-color-neutral-on-quiet: var(--secondary-text-color);
+
+  --wa-color-danger-fill-loud: var(--error-color);
+  --wa-color-danger-fill-normal: color-mix(
+    in srgb,
+    var(--error-color) 20%,
+    transparent
+  );
+  --wa-color-danger-fill-quiet: color-mix(
+    in srgb,
+    var(--error-color) 10%,
+    transparent
+  );
+  --wa-color-danger-border-loud: var(--error-color);
+  --wa-color-danger-border-normal: color-mix(
+    in srgb,
+    var(--error-color) 50%,
+    transparent
+  );
+  --wa-color-danger-border-quiet: var(--divider-color);
+  --wa-color-danger-on-loud: #ffffff;
+  --wa-color-danger-on-normal: var(--error-color);
+  --wa-color-danger-on-quiet: var(--error-color);
+}
+
+body {
+  margin: 0;
+  background: var(--primary-background-color);
+  color: var(--primary-text-color);
+  font: 14px/1.45 var(--wa-font-family-body);
+}

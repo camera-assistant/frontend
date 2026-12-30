@@ -1,9 +1,31 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { baseHrefPlugin } from "./scripts/base-href.ts";
+import { fontAwesomeCheck } from "./scripts/font-awesome-check.ts";
+
+const server = process.env.CA_SERVER ?? "http://127.0.0.1:18557";
 
 export default defineConfig({
   root: "app",
   // Relative URLs, so the app also works under a path prefix.
   base: "./",
+  plugins: [baseHrefPlugin(), fontAwesomeCheck()],
+  resolve: {
+    alias: [
+      {
+        // Web Awesome's own icon libraries hold Font Awesome's icons, which the project cannot
+        // ship, and fetch others from Font Awesome's servers.
+        find: /^\.\/library\.(system|default)\.js$/,
+        replacement: `${fileURLToPath(new URL("app/src/", import.meta.url))}$1-icons.ts`,
+      },
+    ],
+  },
+  server: {
+    proxy: {
+      "/ws": { target: server, ws: true },
+      "/setup": server,
+    },
+  },
   build: {
     outDir: "../dist",
     emptyOutDir: true,
@@ -12,6 +34,6 @@ export default defineConfig({
   },
   test: {
     root: import.meta.dirname,
-    include: ["{app,packages/*}/src/**/*.test.ts"],
+    include: ["{app,packages/*}/src/**/*.test.ts", "scripts/**/*.test.ts"],
   },
 });

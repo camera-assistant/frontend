@@ -2,7 +2,9 @@
   // The build tooling. The three workspaces have a tsconfig.json of their own.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    // Node.js runs these files directly and needs the extension in an import.
+    "allowImportingTsExtensions": true
   },
   "include": ["vite.config.ts", "scripts"]
 }

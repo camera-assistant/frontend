@@ -5,5 +5,8 @@
   "description": "Typed client for the API of the Camera Assistant server",
   "license": "Apache-2.0",
   "type": "module",
-  "exports": "./src/index.ts"
+  "exports": {
+    ".": "./src/index.ts",
+    "./fake-server": "./src/fake-server.ts"
+  }
 }
