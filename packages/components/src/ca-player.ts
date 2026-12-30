@@ -148,7 +148,10 @@ export class CaPlayer extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (this.hasUpdated) void this._load();
+    // The first update loads the recording. A player that is back on the page starts again.
+    if (!this.hasUpdated) return;
+    this._error = undefined;
+    void this._load();
   }
 
   override disconnectedCallback(): void {
@@ -211,6 +214,8 @@ export class CaPlayer extends LitElement {
 
   private async _load(): Promise<void> {
     this._unload();
+    // A player that is off the page loads when it is back.
+    if (!this.isConnected) return;
     const { hls, mp4 } = this.playback ?? {};
     const address = hls || mp4;
     if (!address) return;

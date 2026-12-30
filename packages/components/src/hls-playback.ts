@@ -25,7 +25,8 @@ export function playHls(
     return;
   }
   let codecs = "";
-  const hls = new Hls();
+  // Without a start position, hls.js starts a recording that is still open near its end.
+  const hls = new Hls({ startPosition: 0 });
   signal.addEventListener("abort", () => hls.destroy());
   hls.on(Hls.Events.MANIFEST_LOADED, (_event, { levels }) => {
     codecs = levels[0]?.attrs.CODECS ?? "";

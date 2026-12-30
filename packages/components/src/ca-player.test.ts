@@ -22,7 +22,7 @@ class FakeHls {
   attachMedia = vi.fn();
   private _listeners = new Map<string, Listener>();
 
-  constructor() {
+  constructor(readonly config?: object) {
     hlsJs.players.push(this);
   }
 
@@ -88,6 +88,11 @@ test("plays HLS with hls.js, also when there is an MP4 address", async () => {
   expect(hls.loadSource).toHaveBeenCalledWith(`http://host/prefix/${HLS}`);
   expect(hls.attachMedia).toHaveBeenCalledWith(video());
   expect(video().hasAttribute("src")).toBe(false);
+});
+
+test("starts a recording that is still open at its beginning", async () => {
+  await play({ hls: HLS });
+  expect(hlsJs.players[0].config).toEqual({ startPosition: 0 });
 });
 
 test.each(["Safari", "old iPhone"] as const)(
@@ -272,6 +277,29 @@ test("stops when it leaves the page, and starts again when it is back", async ()
   document.body.append(player);
   await settle();
   expect(hlsJs.players).toHaveLength(2);
+});
+
+test("drops the message of a failure when it is back on the page", async () => {
+  await play({ hls: HLS });
+  await failHls("network");
+  player.remove();
+  document.body.append(player);
+  await settle();
+  expect(message()).toBe("");
+  expect(video().hasAttribute("inert")).toBe(false);
+  expect(hlsJs.players).toHaveLength(2);
+});
+
+test("loads a recording that it gets off the page once it is back", async () => {
+  await play({ mp4: "1.mp4" });
+  player.playback = { mp4: MP4 };
+  player.remove();
+  await settle();
+  expect(video().hasAttribute("src")).toBe(false);
+
+  document.body.append(player);
+  await settle();
+  expect(video().src).toBe(`http://host/prefix/${MP4}`);
 });
 
 test("stops asking for the file when it leaves the page", async () => {
