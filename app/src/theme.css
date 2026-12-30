@@ -14,6 +14,7 @@
   --app-header-background-color: #03a9f4;
   --app-header-text-color: #ffffff;
   --input-fill-color: rgba(0, 0, 0, 0.05);
+  --scrim-color: rgba(0, 0, 0, 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +27,7 @@
     --app-header-background-color: #101e24;
     --app-header-text-color: #e1e1e1;
     --input-fill-color: rgba(255, 255, 255, 0.07);
+    --scrim-color: rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -38,6 +40,7 @@
   --wa-color-surface-raised: var(--card-background-color);
   --wa-color-surface-lowered: var(--input-fill-color);
   --wa-color-surface-border: var(--divider-color);
+  --wa-color-overlay-modal: var(--scrim-color);
   --wa-color-text-normal: var(--primary-text-color);
   --wa-color-text-quiet: var(--secondary-text-color);
   --wa-color-text-link: var(--primary-color);
