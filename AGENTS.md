@@ -27,7 +27,7 @@ npm run build
 
 - `lint` runs ESLint, where a warning fails, and Prettier in check mode. `npx prettier --write .` formats the files.
 - `typecheck` runs the TypeScript compiler without output, for the root and for each package.
-- `test` runs the unit tests once, with Vitest on happy-dom. `npx vitest run <file>` runs one file.
+- `test` runs the unit tests once, with Vitest. A test file that needs a page starts with `// @vitest-environment happy-dom`. `npx vitest run <file>` runs one file.
 - `build` builds the app into `dist/`. It fails when the built page has a URL that is not relative, and when the build contains Font Awesome's icons.
 
 `npm run dev` runs the app against a server, and serves the demo page of the player. [README.md](README.md) describes both.
@@ -48,10 +48,10 @@ Dependencies only point one way. `app` may import from both packages. `packages/
 ## Conventions
 
 - **Components.** A component is a Lit element with the prefix `ca-`, in a file named after it. A page is `ca-page-<name>` in `app/src/pages/<name>.ts` and gets its address in `app/src/routes.ts`.
-- **Text.** No text for the user in a template. Every text has a key in `app/src/translations/en.json` and is read with `localize()`. The text for a failed command comes from `errorText()`.
-- **Colours.** Use the colour roles of `app/src/theme.css`, which carry Home Assistant's names, or Web Awesome's tokens, which are set from them. No colour of your own in a component, so light and dark both work.
-- **Icons.** Icons come from `@mdi/js`, shown with `iconSource()`. The build may not contain Font Awesome's icons, because of their licence.
-- **Addresses.** The app also runs under a path prefix, such as Home Assistant's ingress. Every address inside the app goes through `withBase()`, and every URL in the build is relative. The app loads nothing from another server. No route uses one of the server's own paths: `/ws`, `/health`, `/setup`, `/media/` and `/v0/`.
+- **Text.** No text for the user in a template. In the app, every text has a key in `app/src/translations/en.json` and is read with `localize()`, and the text for a failed command comes from `errorText()`. A component in `packages/components` cannot import from the app: it takes its texts as a property with English defaults, as `<ca-player>` does.
+- **Colours.** Use the colour roles of `app/src/theme.css`, which carry Home Assistant's names, or in the app Web Awesome's tokens, which are set from them. No colour of your own in a component of the app, so light and dark both work. A component in `packages/components` gives each colour role a fallback, because it is also used outside the app.
+- **Icons.** Icons come from `@mdi/js`. The app shows one with `iconSource()`; a component in `packages/components` draws the path in an inline `<svg>`. The build may not contain Font Awesome's icons, because of their licence.
+- **Addresses.** The app also runs under a path prefix, such as Home Assistant's ingress, and the server fills in the `<base>` tag for it. A link in a template is relative to the root of the app, such as `href="cameras"`, and never starts with a slash. Code that sets or compares a full path, such as the routes and `replacePage()`, uses `withBase()`. Every URL in the build is relative, and the app loads nothing from another server. No route uses one of the server's own paths: `/ws`, `/health`, `/setup`, `/media/` and `/v0/`.
 - **The API.** Pages get the client from `clientContext` and call the server only through it. The types come from the server's schema; do not write a second copy of one.
 - **Tests come with the change**, next to the code they test, in `<name>.test.ts`. A bug fix comes with a test that fails without the fix. A test of a page or of the client talks to `FakeServer`; `provideClient()` in `app/src/test-client.ts` sets one up for a page.
 - **Dependencies.** A new dependency follows the licence rules in [CONTRIBUTING.md](https://github.com/camera-assistant/.github/blob/main/CONTRIBUTING.md). Add it to the package that uses it, and commit `package-lock.json` with it.
@@ -68,7 +68,7 @@ Dependencies only point one way. `app` may import from both packages. `packages/
 Stop and ask before you go on when:
 
 - the plan does not answer a design question you run into;
-- your change needs something that the server's API schema does not have. The schema changes in the server repository, after its plan says so;
+- your change needs the server's API to change: something its schema does not have, or something that has to work differently. The API changes in the server repository, after its plan says so. Copying the server's current schema with `npm run sync-schema` needs no question;
 - your issue is labelled `Needs UX Design` and has no agreed mock-up.
 
 ## Pull requests
