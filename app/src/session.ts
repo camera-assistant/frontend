@@ -30,7 +30,7 @@ export interface Credentials {
   password: string;
 }
 
-// The browser shares its storage between all apps on the same host.
+// The key ends with the server's id, so a token only goes to the server that issued it.
 const STORAGE_KEY = "camera-assistant.token";
 
 /**
@@ -45,6 +45,9 @@ export class Session {
   private _passwordRefused = false;
   private _credentials: Credentials | null = null;
   private _method: "password" | "token" | "ingress" = "ingress";
+  // The token this session signs in with: the stored one, or the one it created.
+  private _token: CreatedToken | null = null;
+  private _creatingToken?: Promise<void>;
 
   constructor(options: Pick<ClientOptions, "url" | "webSocket"> = {}) {
     this.client = new CameraAssistantClient({
@@ -94,9 +97,11 @@ export class Session {
    * Revokes and forgets the token, and closes the connection.
    */
   async signOut(): Promise<void> {
-    const token = storedToken();
-    localStorage.removeItem(STORAGE_KEY);
+    // The token of a sign-in that just succeeded can still be on its way.
+    await this._creatingToken;
+    const token = this._token;
     if (token) {
+      this._forgetToken();
       // The user is signed out here, also when the server cannot revoke the token.
       await this.client
         .command("auth/token_revoke", { id: token.id })
@@ -113,10 +118,10 @@ export class Session {
       this._method = "password";
       return { username: credentials.username, password: credentials.password };
     }
-    const token = storedToken();
-    if (token) {
+    this._token = this._storedToken();
+    if (this._token) {
       this._method = "token";
-      return { token: token.token };
+      return { token: this._token.token };
     }
     this._method = "ingress";
     return {};
@@ -129,7 +134,9 @@ export class Session {
         if (this._state === "signed_out") this._setState("signing_in");
         break;
       case "connected":
-        if (this._method === "password") void this._createToken();
+        if (this._method === "password") {
+          this._creatingToken = this._createToken();
+        }
         this._setState("connected");
         break;
       case "disconnected":
@@ -139,7 +146,7 @@ export class Session {
         }
         break;
       case "login_refused":
-        if (this._method === "token") localStorage.removeItem(STORAGE_KEY);
+        if (this._method === "token") this._forgetToken();
         this._passwordRefused = this._method === "password";
         this._setState("signed_out");
         break;
@@ -152,23 +159,40 @@ export class Session {
   private async _createToken(): Promise<void> {
     const name = localize("session.token_name", { browser: browserName() });
     try {
-      const token = await this.client.command("auth/token_create", { name });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(token));
+      this._token = await this.client.command("auth/token_create", { name });
+      localStorage.setItem(this._storageKey(), JSON.stringify(this._token));
     } catch {
-      // Without a token the user stays signed in until this connection closes.
+      // Without a stored token the user stays signed in until this connection closes.
     }
+  }
+
+  private _storedToken(): CreatedToken | null {
+    try {
+      return JSON.parse(
+        localStorage.getItem(this._storageKey()) ?? "null",
+      ) as CreatedToken | null;
+    } catch {
+      // Storage that the browser blocks holds no token.
+      return null;
+    }
+  }
+
+  private _forgetToken(): void {
+    // Another tab can have stored a token of its own since. That one stays.
+    if (this._storedToken()?.id === this._token?.id) {
+      localStorage.removeItem(this._storageKey());
+    }
+    this._token = null;
+  }
+
+  private _storageKey(): string {
+    return `${STORAGE_KEY}:${this.client.serverInfo?.server_id ?? ""}`;
   }
 
   private _setState(state: SessionState): void {
     this._state = state;
     for (const listener of this._listeners) listener();
   }
-}
-
-function storedToken(): CreatedToken | null {
-  return JSON.parse(
-    localStorage.getItem(STORAGE_KEY) ?? "null",
-  ) as CreatedToken | null;
 }
 
 function browserName(): string {
