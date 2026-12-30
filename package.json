@@ -16,7 +16,8 @@
     "typecheck": "tsc && tsc -p packages/api && tsc -p packages/components && tsc -p app",
     "test": "vitest run",
     "build": "vite build && node scripts/check-relative-urls.ts",
-    "sync-schema": "node scripts/sync-schema.ts"
+    "sync-schema": "node scripts/sync-schema.ts",
+    "make-test-stream": "node scripts/make-test-stream.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
