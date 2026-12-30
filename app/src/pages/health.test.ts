@@ -76,6 +76,10 @@ test("says that everything works, without a list", async () => {
   await answer([core, main]);
 
   expect(summary()).toEqual(["ok", "Everything works"]);
+  // A screen reader hears when the summary changes.
+  expect(page.shadowRoot?.querySelector(".summary")?.getAttribute("role")).toBe(
+    "status",
+  );
   expect(page.shadowRoot?.querySelector("ul")).toBeNull();
   expect(page.shadowRoot?.textContent).not.toContain(main.message);
 });
@@ -213,6 +217,39 @@ test("stops listening when it is removed", async () => {
 
   const sent = server.connection.commands.length;
   await server.connection.sendEvent({ event: "health_changed", data: {} });
+  expect(server.connection.commands.length).toBe(sent);
+});
+
+test("shows nothing while the server has no sample yet", async () => {
+  await answer([]);
+  expect(page.shadowRoot?.childElementCount).toBe(0);
+
+  await server.connection.sendEvent({ event: "health_changed", data: {} });
+  await answer([main]);
+  expect(summary()).toEqual(["ok", "Everything works"]);
+});
+
+test("fetches once more after the fetch under way, whatever changes meanwhile", async () => {
+  await answer([main]);
+  const sent = server.connection.commands.length;
+
+  for (let change = 0; change < 3; change++) {
+    await server.connection.sendEvent({ event: "health_changed", data: {} });
+  }
+  await answer([main]);
+  await answer([main, worker]);
+  expect(server.connection.commands.length).toBe(sent + 2);
+  expect(summary()).toEqual(["error", "Something is wrong"]);
+});
+
+test("fetches nothing more once it is removed", async () => {
+  await answer([main]);
+
+  await server.connection.sendEvent({ event: "health_changed", data: {} });
+  await server.connection.sendEvent({ event: "health_changed", data: {} });
+  const sent = server.connection.commands.length;
+  page.remove();
+  await server.connection.reply([main]);
   expect(server.connection.commands.length).toBe(sent);
 });
 

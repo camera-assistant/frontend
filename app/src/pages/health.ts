@@ -146,7 +146,8 @@ export class CaPageHealth extends LitElement {
         </ca-empty-state>
       `;
     }
-    return items ? this._renderHealth(items) : nothing;
+    // The server's list is empty until it has taken its first sample.
+    return items?.length ? this._renderHealth(items) : nothing;
   }
 
   private _renderHealth(items: HealthItem[]) {
@@ -160,7 +161,7 @@ export class CaPageHealth extends LitElement {
       "uptime_seconds"
     ];
     return html`
-      <div class="card summary">
+      <div class="card summary" role="status">
         ${this._renderIcon(state)} ${localize(`health.${state}`)}
       </div>
       ${
