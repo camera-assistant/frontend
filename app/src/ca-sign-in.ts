@@ -111,6 +111,8 @@ export class CaSignIn extends LitElement {
   @property({ type: Boolean }) busy = false;
   /** Shows that the server refused the user name and password. */
   @property({ type: Boolean }) refused = false;
+  /** Shows that a fault of the server stopped the sign-in. */
+  @property({ type: Boolean }) failed = false;
 
   /** `undefined` until the server has answered. */
   @state() private _firstStart?: boolean;
@@ -154,6 +156,11 @@ export class CaSignIn extends LitElement {
   }
 
   private _renderForm() {
+    const error = this.refused
+      ? "sign_in.refused"
+      : this.failed
+        ? "sign_in.failed"
+        : undefined;
     return html`
       <h1>${localize("sign_in.title")}</h1>
       <form @submit=${(event: SubmitEvent) => this._submit(event)}>
@@ -175,11 +182,7 @@ export class CaSignIn extends LitElement {
           required
         ></wa-input>
         <div role="alert">
-          ${
-            this.refused
-              ? html`<p class="error">${localize("sign_in.refused")}</p>`
-              : nothing
-          }
+          ${error ? html`<p class="error">${localize(error)}</p>` : nothing}
         </div>
         <div class="actions">
           <wa-button type="submit" variant="brand" pill ?loading=${this.busy}>

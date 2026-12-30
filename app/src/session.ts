@@ -1,4 +1,5 @@
 import {
+  APIError,
   CameraAssistantClient,
   type ClientOptions,
   type ConnectionState,
@@ -43,6 +44,7 @@ export class Session {
   private readonly _listeners = new Set<() => void>();
   private _state: SessionState = "connecting";
   private _passwordRefused = false;
+  private _signInFailed = false;
   private _credentials: Credentials | null = null;
   private _method: "password" | "token" | "ingress" = "ingress";
   // The token this session signs in with: the stored one, or the one it created.
@@ -69,6 +71,13 @@ export class Session {
   }
 
   /**
+   * Whether a fault of the server stopped the last sign-in.
+   */
+  get signInFailed(): boolean {
+    return this._signInFailed;
+  }
+
+  /**
    * Whether the user can sign out. Not when Home Assistant's ingress signed the user in.
    */
   get canSignOut(): boolean {
@@ -90,6 +99,7 @@ export class Session {
   signIn(credentials: Credentials): void {
     this._credentials = credentials;
     this._passwordRefused = false;
+    this._signInFailed = false;
     this.client.connect();
   }
 
@@ -145,11 +155,17 @@ export class Session {
           this._setState("unreachable");
         }
         break;
-      case "login_refused":
-        if (this._method === "token") this._forgetToken();
-        this._passwordRefused = this._method === "password";
+      case "login_refused": {
+        const { error } = this.client;
+        // Any other error is a fault of the server and says nothing about the token or password.
+        const refused =
+          error instanceof APIError && error.errorCode === "unauthorized";
+        if (this._method === "token" && refused) this._forgetToken();
+        this._passwordRefused = this._method === "password" && refused;
+        this._signInFailed = !refused;
         this._setState("signed_out");
         break;
+      }
       case "incompatible":
         this._setState("incompatible");
         break;

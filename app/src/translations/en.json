@@ -19,6 +19,7 @@
   "sign_in.username": "User name",
   "sign_in.password": "Password",
   "sign_in.refused": "Wrong user name or password.",
+  "sign_in.failed": "The server could not sign you in. Try again later.",
   "sign_in.submit": "Sign in",
   "first_start.title": "Create the first user",
   "first_start.text": "This user manages cameras, recordings and settings.",

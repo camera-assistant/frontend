@@ -43,6 +43,14 @@ test("shows an error only after a refusal", async () => {
   expect(text(element)).toContain("Wrong user name or password.");
 });
 
+test("tells when a fault of the server stopped the sign-in", async () => {
+  const element = await open(404);
+
+  element.failed = true;
+  await element.updateComplete;
+  expect(text(element)).toContain("The server could not sign you in.");
+});
+
 test("offers to create the first user while there is none", async () => {
   const element = await open(200);
 

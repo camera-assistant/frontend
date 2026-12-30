@@ -79,6 +79,7 @@ export class CaApp extends LitElement {
           <ca-sign-in
             .busy=${session.state === "signing_in"}
             .refused=${session.passwordRefused}
+            .failed=${session.signInFailed}
             @ca-sign-in=${(event: CustomEvent<Credentials>) =>
               session.signIn(event.detail)}
           ></ca-sign-in>

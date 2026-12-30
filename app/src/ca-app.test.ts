@@ -81,6 +81,17 @@ test("keeps the sign-in page while the server checks the password", async () => 
   expect(signIn).toMatchObject({ busy: false, refused: true });
 });
 
+test("tells the sign-in page about a fault of the server", async () => {
+  await server.connection.greet();
+  await server.connection.fail("internal_error", "Service unavailable");
+  await app.updateComplete;
+  expect(content()).toMatchObject({
+    localName: "ca-sign-in",
+    refused: false,
+    failed: true,
+  });
+});
+
 test("says that the server cannot be reached", async () => {
   server.connection.drop();
   await app.updateComplete;

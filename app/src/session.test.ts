@@ -42,6 +42,7 @@ test("asks to sign in without an error when an empty login is refused", async ()
 
   expect(session.state).toBe("signed_out");
   expect(session.passwordRefused).toBe(false);
+  expect(session.signInFailed).toBe(false);
 });
 
 test("uses the stored token before an empty login", async () => {
@@ -69,6 +70,16 @@ test("forgets a refused token", async () => {
   expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   expect(session.state).toBe("signed_out");
   expect(session.passwordRefused).toBe(false);
+});
+
+test("keeps the token when a fault of the server stops the sign-in", async () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(token));
+  await connect();
+  await server.connection.fail("internal_error", "Service unavailable");
+
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "")).toEqual(token);
+  expect(session.state).toBe("signed_out");
+  expect(session.signInFailed).toBe(true);
 });
 
 test("uses the password once, then a token", async () => {
@@ -107,6 +118,17 @@ test("tells that the password was refused", async () => {
   session.signIn(credentials);
   expect(session.state).toBe("signing_in");
   expect(session.passwordRefused).toBe(false);
+});
+
+test("tells a fault of the server from a refused password", async () => {
+  await signIn();
+  await server.connection.fail("internal_error", "Service unavailable");
+  expect(session.state).toBe("signed_out");
+  expect(session.passwordRefused).toBe(false);
+  expect(session.signInFailed).toBe(true);
+
+  session.signIn(credentials);
+  expect(session.signInFailed).toBe(false);
 });
 
 test("stays signed in when the server creates no token", async () => {
