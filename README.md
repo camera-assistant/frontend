@@ -6,7 +6,7 @@ It talks to the [Camera Assistant server](https://github.com/camera-assistant/ca
 
 ## Status
 
-The project has just started. The repository holds the project setup, the API client, the video player, the frame of the app (navigation, theme and sign-in), the page to manage cameras and the page that shows the health of the server. The other pages are still empty. There is nothing to install yet.
+The project has just started. The repository holds the project setup, the API client, the video player, the frame of the app (navigation, theme and sign-in), the page to manage cameras, the settings for recording and the page that shows the health of the server. The other pages are still empty. There is nothing to install yet.
 
 The plan and the open tasks are in the [backlog](https://github.com/camera-assistant/backlog).
 
