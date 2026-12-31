@@ -33,6 +33,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run licences
       - run: npm run build
       - name: Pack dist/
         run: |

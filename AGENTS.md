@@ -22,13 +22,15 @@ CI (`.github/workflows/ci.yml`) runs exactly these commands. Run them before you
 npm run lint
 npm run typecheck
 npm run test
+npm run licences
 npm run build
 ```
 
 - `lint` runs ESLint, where a warning fails, and Prettier in check mode. `npx prettier --write .` formats the files.
 - `typecheck` runs the TypeScript compiler without output, for the root and for each package.
 - `test` runs the unit tests once, with Vitest. A test file that needs a page starts with `// @vitest-environment happy-dom`. `npx vitest run <file>` runs one file.
-- `build` builds the app into `dist/`. It fails when `dist/index.html` loads an asset from a URL that is not relative or misses the `<base>` tag, and when the build contains Font Awesome's icons. It does not check the links in templates.
+- `licences` checks that every package in `package-lock.json` has a licence the project accepts. The list is in `scripts/licences.ts`.
+- `build` builds the app into `dist/`. It fails when `dist/index.html` loads an asset from a URL that is not relative or misses the `<base>` tag, when the build contains Font Awesome's icons, and when a package in it has a licence that is not accepted there. It does not check the links in templates.
 
 `npm run dev` runs the app against a server, and serves the demo page of the player. [README.md](README.md) describes both.
 
@@ -54,7 +56,7 @@ Dependencies only point one way. `app` may import from both packages. `packages/
 - **Addresses.** The app also runs under a path prefix, such as Home Assistant's ingress, and the server fills in the `<base>` tag for it. A link in a template is relative to the root of the app, such as `href="cameras"`, and never starts with a slash. Code that sets or compares a full path, such as the routes and `replacePage()`, uses `withBase()`. Every URL in the build is relative, and the app loads nothing from another server. No route uses one of the server's own paths: `/ws`, `/health`, `/setup`, `/media/` and `/v0/`.
 - **The API.** Pages get the client from `clientContext` and call the server only through it. The types come from the server's schema; do not write a second copy of one.
 - **Tests come with the change**, next to the code they test, in `<name>.test.ts`. A bug fix comes with a test that fails without the fix. A test of a page or of the client talks to `FakeServer`; `provideClient()` in `app/src/test-client.ts` sets one up for a page.
-- **Dependencies.** A new dependency follows the licence rules in [CONTRIBUTING.md](https://github.com/camera-assistant/.github/blob/main/CONTRIBUTING.md). Add it to the package that uses it, and commit `package-lock.json` with it.
+- **Dependencies.** A new dependency follows the licence rules in [CONTRIBUTING.md](https://github.com/camera-assistant/.github/blob/main/CONTRIBUTING.md). BlueOak-1.0.0 is accepted only for a package that is not part of the build. Add a dependency to the package that uses it, and commit `package-lock.json` with it.
 
 ## What not to do
 
