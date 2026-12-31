@@ -85,6 +85,17 @@ test("shows a row per camera, by name", async () => {
   expect(find(".add")).not.toBeNull();
 });
 
+test("opens no dialog for a camera in the list", async () => {
+  await answer([frontDoor, garden]);
+  const link = find("li a");
+  // The router follows the link, so the page itself must leave the click alone.
+  link?.addEventListener("click", (event) => event.preventDefault());
+  link?.click();
+  await page.updateComplete;
+
+  expect(find("ca-camera-dialog")).toBeNull();
+});
+
 test.each(["camera_added", "camera_updated", "camera_removed"] as const)(
   "fetches the cameras again on %s",
   async (event) => {
@@ -163,30 +174,6 @@ test("opens and closes the dialog to add a camera", async () => {
 
   find("ca-camera-dialog")?.dispatchEvent(new CustomEvent("ca-close"));
   await page.updateComplete;
-  expect(find("ca-camera-dialog")).toBeNull();
-});
-
-test("shows the camera of the address on top of the list, and goes back to the list", async () => {
-  history.replaceState(null, "", "/cameras/garden?t=2024-01-31T20:15:30Z");
-  const popstate = vi.fn();
-  window.addEventListener("popstate", popstate, { once: true });
-  page.cameraId = "garden";
-  await answer([frontDoor, garden]);
-  expect(find("ca-camera-dialog")).toMatchObject({ camera: garden });
-  expect(rows().length).toBe(2);
-  expect(location.search).toBe("?t=2024-01-31T20:15:30Z");
-
-  find("ca-camera-dialog")?.dispatchEvent(new CustomEvent("ca-close"));
-  expect(location.pathname + location.search).toBe("/cameras");
-  expect(popstate).toHaveBeenCalledOnce();
-});
-
-test("says that a camera does not exist", async () => {
-  page.cameraId = "unknown";
-  await answer([frontDoor]);
-
-  expect(heading()).toBe("Camera not found");
-  expect(find("ca-empty-state a")?.getAttribute("href")).toBe("cameras");
   expect(find("ca-camera-dialog")).toBeNull();
 });
 

@@ -1,6 +1,8 @@
 import type { RouteConfig } from "@lit-labs/router";
 import { html } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import { withBase } from "./base-path";
+import "./pages/camera";
 import "./pages/cameras";
 import "./pages/event";
 import "./pages/events";
@@ -12,10 +14,10 @@ import "./pages/settings";
  * The address of every page. A slash at the end is allowed.
  */
 export const routes: RouteConfig[] = [
-  // One route, so the list stays when a camera opens on top of it.
-  route(
-    "/cameras{/:id}?",
-    ({ id }) => html`<ca-page-cameras .cameraId=${id}></ca-page-cameras>`,
+  route("/cameras", () => html`<ca-page-cameras></ca-page-cameras>`),
+  route("/cameras/:id", ({ id }) =>
+    // Another camera gets a page of its own, so no dialog stays open on it.
+    keyed(id, html`<ca-page-camera .cameraId=${id ?? ""}></ca-page-camera>`),
   ),
   route("/events", () => html`<ca-page-events></ca-page-events>`),
   route(

@@ -35,6 +35,7 @@ const MASKED = "rtsp://192.0.2.24:554/****";
 let server: FakeServer;
 let dialog: CaCameraDialog;
 let closed: Mock<() => void>;
+let removed: Mock<() => void>;
 
 beforeEach(async () => {
   const { root, client, ...rest } = provideClient();
@@ -46,6 +47,8 @@ beforeEach(async () => {
   root.append(dialog);
   closed = vi.fn();
   dialog.addEventListener("ca-close", closed);
+  removed = vi.fn();
+  dialog.addEventListener("ca-removed", removed);
 });
 
 afterEach(() => {
@@ -325,7 +328,9 @@ test("removes a camera after a question that names it", async () => {
     args: { id: "front-door" },
   });
   expect(closed).not.toHaveBeenCalled();
+  expect(removed).not.toHaveBeenCalled();
   await reply();
+  expect(removed).toHaveBeenCalledOnce();
   expect(closed).toHaveBeenCalledOnce();
 });
 
@@ -337,6 +342,7 @@ test("closes nothing when a removal ends after the dialog left the page", async 
   await reply();
 
   expect(sent()).toEqual(["cameras/remove"]);
+  expect(removed).toHaveBeenCalledOnce();
   expect(closed).not.toHaveBeenCalled();
 });
 

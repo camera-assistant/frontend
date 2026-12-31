@@ -1,6 +1,6 @@
 import "@home-assistant/webawesome/dist/components/button/button.js";
 import "@home-assistant/webawesome/dist/components/icon/icon.js";
-import type { Camera, RecordingPolicy } from "@camera-assistant/api";
+import type { Camera } from "@camera-assistant/api";
 import {
   mdiAlertCircleOutline,
   mdiChevronRight,
@@ -11,10 +11,12 @@ import { customElement, state } from "lit/decorators.js";
 import "../ca-empty-state";
 import "../ca-recording-dialog";
 import { CameraList } from "../camera-list";
+import { cardStyles } from "../card-styles";
 import { errorText } from "../error-text";
 import { buttonStyles } from "../form-styles";
 import { iconSource } from "../icons";
 import { localize } from "../localize";
+import { recordingText } from "../recording-text";
 
 /**
  * The settings: how each camera records.
@@ -23,25 +25,12 @@ import { localize } from "../localize";
 export class CaPageSettings extends LitElement {
   static override styles = [
     buttonStyles,
+    cardStyles,
     css`
       ca-empty-state a {
         color: var(--primary-color);
       }
-      wa-icon {
-        width: 22px;
-        height: 22px;
-        font-size: 22px;
-      }
 
-      .card {
-        max-width: 760px;
-        box-sizing: border-box;
-        margin: 0 auto;
-        border: 1px solid var(--divider-color);
-        border-radius: 12px;
-        background: var(--card-background-color);
-        overflow: hidden;
-      }
       h2 {
         min-height: 52px;
         box-sizing: border-box;
@@ -60,63 +49,10 @@ export class CaPageSettings extends LitElement {
       li {
         border-top: 1px solid var(--divider-color);
       }
-      li button {
-        width: 100%;
-        min-height: 64px;
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        border: none;
-        background: none;
-        color: inherit;
-        font: inherit;
-        text-align: start;
-        cursor: pointer;
-      }
-      li button:hover {
-        background: var(--input-fill-color);
-      }
-      li button:focus-visible {
-        outline: 2px solid var(--primary-color);
-        outline-offset: -2px;
-        border-radius: 12px;
-      }
-      .icon {
-        flex: none;
-        width: 40px;
-        height: 40px;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        background: var(--input-fill-color);
-      }
-      .icon,
-      .chevron,
-      .details {
-        color: var(--secondary-text-color);
-      }
-      .text {
-        flex: 1;
-        min-width: 0;
-      }
-      .name {
-        display: block;
-        font-size: 15px;
-        overflow-wrap: anywhere;
-      }
-      .details {
-        display: block;
-        font-size: 13px;
-      }
 
       @media (max-width: 700px) {
         h2 {
           padding: 8px 12px;
-        }
-        li button {
-          padding: 10px 12px;
-          gap: 12px;
         }
       }
     `,
@@ -182,7 +118,7 @@ export class CaPageSettings extends LitElement {
   private _renderCamera(camera: Camera) {
     return html`
       <li>
-        <button @click=${() => (this._cameraId = camera.id)}>
+        <button class="row" @click=${() => (this._cameraId = camera.id)}>
           <span class="icon">
             <wa-icon src=${iconSource(mdiVideoOutline)}></wa-icon>
           </span>
@@ -195,13 +131,6 @@ export class CaPageSettings extends LitElement {
       </li>
     `;
   }
-}
-
-function recordingText({ mode, pre_roll }: RecordingPolicy): string {
-  if (mode !== "events") return localize(`camera.recording_${mode}`);
-  return pre_roll === 1
-    ? localize("settings.recording_events_one")
-    : localize("settings.recording_events", { seconds: pre_roll });
 }
 
 declare global {
