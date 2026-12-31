@@ -59,8 +59,8 @@ export function refusedPackages(
 
 /**
  * Returns whether an SPDX licence expression is allowed: one side of an `OR`, or both sides of an
- * `AND`, must be in `allowed`. A missing licence or text that is not such an expression is not
- * allowed.
+ * `AND`, must be in `allowed`. A side that is not an identifier of `allowed` counts as refused, so
+ * a missing licence is not allowed. Neither is an expression whose brackets do not pair.
  */
 export function isAllowed(
   expression: string | undefined,
@@ -74,6 +74,8 @@ export function isAllowed(
       isAllowed(inner, allowed) ? allowed[0] : "refused",
     );
   }
+  // A bracket that is left has no partner, so the sides below are not the real ones.
+  if (/[()]/.test(rest)) return false;
   // AND binds tighter than OR.
   return rest
     .split(" OR ")
