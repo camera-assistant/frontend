@@ -5,28 +5,27 @@ import {
   mdiAlertCircleOutline,
   mdiChevronRight,
   mdiPlus,
-  mdiVideoOffOutline,
   mdiVideoOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { keyed } from "lit/directives/keyed.js";
+import { customElement, state } from "lit/decorators.js";
 import "../ca-camera-dialog";
 import "../ca-empty-state";
 import { CameraList } from "../camera-list";
+import { cardStyles } from "../card-styles";
 import { errorText } from "../error-text";
 import { buttonStyles } from "../form-styles";
 import { iconSource } from "../icons";
 import { localize } from "../localize";
-import { replacePage } from "../navigate";
 
 /**
- * The list of cameras, with the dialogs to add a camera and to edit one.
+ * The list of cameras, with the dialog to add one.
  */
 @customElement("ca-page-cameras")
 export class CaPageCameras extends LitElement {
   static override styles = [
     buttonStyles,
+    cardStyles,
     css`
       :host {
         min-height: 100%;
@@ -41,72 +40,16 @@ export class CaPageCameras extends LitElement {
       ca-empty-state:has(+ .add) {
         margin-bottom: -48px;
       }
-      ca-empty-state a {
-        color: var(--primary-color);
-      }
-      wa-icon {
-        width: 22px;
-        height: 22px;
-        font-size: 22px;
-      }
 
       ul {
-        width: 100%;
-        max-width: 760px;
-        box-sizing: border-box;
-        margin: 0 auto 16px;
         padding: 0;
-        border: 1px solid var(--divider-color);
-        border-radius: 12px;
-        background: var(--card-background-color);
         list-style: none;
-        overflow: hidden;
+      }
+      ul.card {
+        margin-bottom: 16px;
       }
       li + li {
         border-top: 1px solid var(--divider-color);
-      }
-      li a {
-        min-height: 64px;
-        box-sizing: border-box;
-        padding: 12px 16px;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        color: inherit;
-        text-decoration: none;
-      }
-      li a:hover {
-        background: var(--input-fill-color);
-      }
-      li a:focus-visible {
-        outline: 2px solid var(--primary-color);
-        outline-offset: -2px;
-        border-radius: 12px;
-      }
-      .icon {
-        flex: none;
-        width: 40px;
-        height: 40px;
-        display: grid;
-        place-items: center;
-        border-radius: 50%;
-        background: var(--input-fill-color);
-      }
-      .icon,
-      .chevron,
-      .details {
-        color: var(--secondary-text-color);
-      }
-      .text {
-        flex: 1;
-        min-width: 0;
-      }
-      .name {
-        font-size: 15px;
-        overflow-wrap: anywhere;
-      }
-      .details {
-        font-size: 13px;
       }
 
       .add {
@@ -123,18 +66,8 @@ export class CaPageCameras extends LitElement {
       .add wa-icon {
         margin-inline-end: 8px;
       }
-
-      @media (max-width: 700px) {
-        li a {
-          padding: 10px 12px;
-          gap: 12px;
-        }
-      }
     `,
   ];
-
-  /** The id of the camera to open the dialog for. */
-  @property() cameraId?: string;
 
   @state() private _adding = false;
   private readonly _list = new CameraList(this);
@@ -161,23 +94,15 @@ export class CaPageCameras extends LitElement {
     }
     if (!cameras) return nothing;
 
-    const camera = cameras.find(({ id }) => id === this.cameraId);
-    if (this.cameraId && !camera) {
-      return html`
-        <ca-empty-state
-          .icon=${mdiVideoOffOutline}
-          .heading=${localize("camera.not_found_title")}
-          .text=${localize("camera.not_found_text")}
-        >
-          <a href="cameras">${localize("camera.not_found_link")}</a>
-        </ca-empty-state>
-      `;
-    }
     return html`
       ${
         cameras.length > 0
           ? html`
-              <ul role="list" aria-label=${localize("nav.cameras")}>
+              <ul
+                class="card"
+                role="list"
+                aria-label=${localize("nav.cameras")}
+              >
                 ${cameras.map((item) => this._renderCamera(item))}
               </ul>
             `
@@ -198,24 +123,22 @@ export class CaPageCameras extends LitElement {
         <wa-icon slot="start" src=${iconSource(mdiPlus)}></wa-icon>
         ${localize("cameras.add")}
       </wa-button>
-      ${keyed(
-        this.cameraId,
-        camera || this._adding
+      ${
+        this._adding
           ? html`
               <ca-camera-dialog
-                .camera=${camera}
-                @ca-close=${() => this._closeDialog()}
+                @ca-close=${() => (this._adding = false)}
               ></ca-camera-dialog>
             `
-          : nothing,
-      )}
+          : nothing
+      }
     `;
   }
 
   private _renderCamera({ id, name, source, recording }: Camera) {
     return html`
       <li>
-        <a href="cameras/${id}">
+        <a class="row" href="cameras/${id}">
           <span class="icon">
             <wa-icon src=${iconSource(mdiVideoOutline)}></wa-icon>
           </span>
@@ -230,11 +153,6 @@ export class CaPageCameras extends LitElement {
         </a>
       </li>
     `;
-  }
-
-  private _closeDialog(): void {
-    this._adding = false;
-    if (this.cameraId) replacePage("/cameras");
   }
 }
 

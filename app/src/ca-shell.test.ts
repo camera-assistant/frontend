@@ -32,8 +32,8 @@ afterEach(() => {
 test.each([
   ["/cameras", "ca-page-cameras", "Cameras"],
   ["/cameras/", "ca-page-cameras", "Cameras"],
-  ["/cameras/front-door", "ca-page-cameras", "Cameras"],
-  ["/cameras/front-door/", "ca-page-cameras", "Cameras"],
+  ["/cameras/front-door", "ca-page-camera", "Cameras"],
+  ["/cameras/front-door/", "ca-page-camera", "Cameras"],
   ["/events", "ca-page-events", "Events"],
   ["/events/42", "ca-page-event", "Events"],
   ["/settings", "ca-page-settings", "Settings"],
@@ -59,6 +59,17 @@ test("gives the page the id and keeps the query", async () => {
 
   expect(pageOf(shell)).toMatchObject({ cameraId: "front-door" });
   expect(location.search).toBe("?t=2024-01-31T20:15:30Z");
+});
+
+test("gives another camera a page of its own", async () => {
+  const shell = await open("/cameras/front-door");
+  const first = pageOf(shell);
+
+  history.replaceState(null, "", "/cameras/garden");
+  window.dispatchEvent(new PopStateEvent("popstate"));
+  await settle(shell);
+  expect(pageOf(shell)).toMatchObject({ cameraId: "garden" });
+  expect(pageOf(shell)).not.toBe(first);
 });
 
 test.each(["/unknown", "/camerasx", "/cameras/front-door/more"])(

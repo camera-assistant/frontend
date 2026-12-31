@@ -40,6 +40,7 @@ const MASK = "****";
  * The dialog to add an RTSP camera, or to edit or remove a camera. It opens by itself, and sends
  * the changes to the server. A camera of Home Assistant is only shown.
  *
+ * @fires ca-removed - The camera is removed. The user can have closed the dialog before this.
  * @fires ca-close - The dialog is closed. Remove the element.
  */
 @customElement("ca-camera-dialog")
@@ -387,8 +388,10 @@ export class CaCameraDialog extends LitElement {
     const removed = await this._run(() =>
       this._client.command("cameras/remove", { id }),
     );
+    if (!removed) return;
+    this.dispatchEvent(new CustomEvent("ca-removed"));
     // A dialog that the user closed meanwhile is off the page already.
-    if (!removed || !this.isConnected) return;
+    if (!this.isConnected) return;
     // Close before the list shows that the camera is gone.
     this._dispatchClose();
   }
