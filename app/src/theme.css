@@ -10,6 +10,7 @@
   --secondary-text-color: #5e5e5e;
   --divider-color: rgba(0, 0, 0, 0.12);
   --error-color: #db4437;
+  --warning-color: #c77700;
   --success-color: #43a047;
   --app-header-background-color: #03a9f4;
   --app-header-text-color: #ffffff;
@@ -24,6 +25,7 @@
     --primary-text-color: #e1e1e1;
     --secondary-text-color: #9b9b9b;
     --divider-color: rgba(225, 225, 225, 0.12);
+    --warning-color: #ffa600;
     --app-header-background-color: #101e24;
     --app-header-text-color: #e1e1e1;
     --input-fill-color: rgba(255, 255, 255, 0.07);
