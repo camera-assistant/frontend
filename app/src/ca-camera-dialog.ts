@@ -15,7 +15,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { clientContext } from "./client-context";
 import { errorText } from "./error-text";
-import { buttonStyles, fieldStyles } from "./form-styles";
+import { buttonStyles, dialogStyles, fieldStyles } from "./form-styles";
 import { localize } from "./localize";
 
 /**
@@ -47,32 +47,8 @@ export class CaCameraDialog extends LitElement {
   static override styles = [
     fieldStyles,
     buttonStyles,
+    dialogStyles,
     css`
-      wa-dialog {
-        --width: 520px;
-        --spacing: 24px;
-      }
-      wa-dialog::part(dialog) {
-        border-radius: 24px;
-      }
-      wa-dialog::part(header) {
-        padding: 22px 24px 0;
-      }
-      wa-dialog::part(title) {
-        font-size: 20px;
-        font-weight: 400;
-        line-height: 1.45;
-      }
-      wa-dialog::part(close-button) {
-        display: none;
-      }
-      wa-dialog::part(body) {
-        padding: 16px 24px 4px;
-      }
-      wa-dialog::part(footer) {
-        padding: 0 24px 16px;
-      }
-
       .credentials {
         display: flex;
         gap: 12px;
@@ -80,63 +56,17 @@ export class CaCameraDialog extends LitElement {
       .credentials wa-input {
         flex: 1;
       }
-      p {
-        margin: 0 0 16px;
-      }
       p:focus {
         outline: none;
       }
-      .note {
-        color: var(--secondary-text-color);
-      }
-      .error {
-        color: var(--error-color);
-        font-size: 13px;
-      }
-      .visually-hidden {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-      }
       .forget {
         margin: -6px 0 12px -4px;
-      }
-      .actions {
-        flex: 1;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-        gap: 8px;
       }
       .remove {
         margin-inline-end: auto;
       }
 
       @media (max-width: 700px) {
-        wa-dialog {
-          --backdrop-color: transparent;
-        }
-        /* The whole page below the top bar of the app. */
-        wa-dialog::part(dialog) {
-          width: 100%;
-          max-width: none;
-          height: calc(100% - 56px);
-          max-height: none;
-          margin: 56px 0 0;
-          border-radius: 0;
-          box-shadow: none;
-        }
-        wa-dialog::part(header) {
-          padding: 16px 14px 0;
-        }
-        wa-dialog::part(body) {
-          padding: 16px 14px 4px;
-        }
-        wa-dialog::part(footer) {
-          padding: 0 14px 16px;
-        }
         .credentials {
           display: block;
         }

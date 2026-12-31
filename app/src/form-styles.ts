@@ -63,3 +63,84 @@ export const buttonStyles = css`
     text-transform: uppercase;
   }
 `;
+
+/**
+ * The look of a `wa-dialog` with a form in it, which is a full page on a phone. Put the buttons in
+ * `.actions`, in the footer.
+ */
+export const dialogStyles = css`
+  wa-dialog {
+    --width: 520px;
+    --spacing: 24px;
+  }
+  wa-dialog::part(dialog) {
+    border-radius: 24px;
+  }
+  wa-dialog::part(header) {
+    padding: 22px 24px 0;
+  }
+  wa-dialog::part(title) {
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  wa-dialog::part(close-button) {
+    display: none;
+  }
+  wa-dialog::part(body) {
+    padding: 16px 24px 4px;
+  }
+  wa-dialog::part(footer) {
+    padding: 0 24px 16px;
+  }
+
+  p {
+    margin: 0 0 16px;
+  }
+  .note {
+    color: var(--secondary-text-color);
+  }
+  .error {
+    color: var(--error-color);
+    font-size: 13px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .actions {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  @media (max-width: 700px) {
+    wa-dialog {
+      --backdrop-color: transparent;
+    }
+    /* The whole page below the top bar of the app. */
+    wa-dialog::part(dialog) {
+      width: 100%;
+      max-width: none;
+      height: calc(100% - 56px);
+      max-height: none;
+      margin: 56px 0 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    wa-dialog::part(header) {
+      padding: 16px 14px 0;
+    }
+    wa-dialog::part(body) {
+      padding: 16px 14px 4px;
+    }
+    wa-dialog::part(footer) {
+      padding: 0 14px 16px;
+    }
+  }
+`;
