@@ -25,7 +25,9 @@ export class CameraList implements ReactiveController {
   hostConnected(): void {
     const client = this._context.value!;
     this._unsubscribe = [
-      client.onCameraEvent(() => void this.load()),
+      client.onEvent((event) => {
+        if (event.event.startsWith("camera_")) void this.load();
+      }),
       client.onStateChange((state) => {
         if (state === "connected") void this.load();
       }),

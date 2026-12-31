@@ -1,7 +1,7 @@
 import type { CommandArgs } from "./commands";
 import { APIError, ConnectionError } from "./errors";
 import type {
-  Event as CameraEvent,
+  Event as ServerEvent,
   Reply,
   Request,
   ServerInfo,
@@ -17,8 +17,8 @@ export type WebSocketConstructor = new (
 export interface ConnectionHandlers {
   /** The server's first frame arrived. */
   greeted: (info: ServerInfo) => void;
-  /** The server sent a camera event. */
-  event: (event: CameraEvent) => void;
+  /** The server sent an event. */
+  event: (event: ServerEvent) => void;
   /** The connection closed, or could not be opened. Not called after `close()`. */
   lost: () => void;
 }
@@ -86,7 +86,7 @@ export class Connection {
   }
 
   private _receive(data: string): void {
-    const frame = JSON.parse(data) as ServerInfo | CameraEvent | Reply;
+    const frame = JSON.parse(data) as ServerInfo | ServerEvent | Reply;
     if (!this._greeted) {
       this._greeted = true;
       this._handlers.greeted(frame as ServerInfo);

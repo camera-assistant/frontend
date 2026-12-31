@@ -1,6 +1,6 @@
 import type {
   Code,
-  Event as CameraEvent,
+  Event as ServerEvent,
   Output,
   Request,
   ServerInfo,
@@ -87,7 +87,7 @@ export class FakeConnection extends EventTarget {
     });
   }
 
-  sendEvent(event: CameraEvent): Promise<void> {
+  sendEvent(event: ServerEvent): Promise<void> {
     return this._deliver(event);
   }
 
