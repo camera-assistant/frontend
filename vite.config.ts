@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { baseHrefPlugin } from "./scripts/base-href.ts";
+import { buildLicenceCheck } from "./scripts/build-licence-check.ts";
 import { fontAwesomeCheck } from "./scripts/font-awesome-check.ts";
 import { playerDemoPlugin } from "./scripts/player-demo.ts";
 
@@ -10,7 +11,12 @@ export default defineConfig({
   root: "app",
   // Relative URLs, so the app also works under a path prefix.
   base: "./",
-  plugins: [baseHrefPlugin(), fontAwesomeCheck(), playerDemoPlugin()],
+  plugins: [
+    baseHrefPlugin(),
+    buildLicenceCheck(),
+    fontAwesomeCheck(),
+    playerDemoPlugin(),
+  ],
   resolve: {
     alias: [
       {

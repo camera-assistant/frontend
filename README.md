@@ -26,14 +26,15 @@ The build may not contain Font Awesome's icons, because of their licence, and th
 
 ## Development
 
-Use the Node.js version in `.nvmrc` and install the dependencies with `npm ci`. CI runs the same four commands:
+Use the Node.js version in `.nvmrc` and install the dependencies with `npm ci`. CI runs the same five commands:
 
-| Command             | Does                                            |
-| ------------------- | ----------------------------------------------- |
-| `npm run lint`      | runs ESLint, and Prettier in check mode         |
-| `npm run typecheck` | runs the TypeScript compiler without output     |
-| `npm test`          | runs the unit tests                             |
-| `npm run build`     | builds the app into `dist/` and checks its URLs |
+| Command             | Does                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| `npm run lint`      | runs ESLint, and Prettier in check mode                                |
+| `npm run typecheck` | runs the TypeScript compiler without output                            |
+| `npm test`          | runs the unit tests                                                    |
+| `npm run licences`  | checks the licences of the dependencies                                |
+| `npm run build`     | builds the app into `dist/` and checks its URLs and the licences in it |
 
 ### Run it against a server
 
