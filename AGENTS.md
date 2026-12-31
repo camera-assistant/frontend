@@ -4,7 +4,7 @@ Read this before you change anything in this repository.
 
 ## What this repository is
 
-The web interface of Camera Assistant (a working title), a local recorder for the cameras in a home: the cameras, the recordings, the settings and the health of the server. It is written in TypeScript with Lit, talks to the [server](https://github.com/camera-assistant/camera-assistant) over its WebSocket API, and is also shown as a panel inside Home Assistant.
+The web interface of Camera Assistant (a working title), a local recorder for the cameras in a home: the cameras, the recordings, the settings and the health of the server. It is written in TypeScript with Lit, talks to the [server](https://github.com/camera-assistant/camera-assistant) over its WebSocket API, and also runs inside Home Assistant, through its ingress.
 
 Read the [architecture](https://github.com/camera-assistant/backlog/blob/main/docs/architecture.md) first. It names the parts of the project and how they fit together.
 
@@ -28,7 +28,7 @@ npm run build
 - `lint` runs ESLint, where a warning fails, and Prettier in check mode. `npx prettier --write .` formats the files.
 - `typecheck` runs the TypeScript compiler without output, for the root and for each package.
 - `test` runs the unit tests once, with Vitest. A test file that needs a page starts with `// @vitest-environment happy-dom`. `npx vitest run <file>` runs one file.
-- `build` builds the app into `dist/`. It fails when the built page has a URL that is not relative, and when the build contains Font Awesome's icons.
+- `build` builds the app into `dist/`. It fails when `dist/index.html` loads an asset from a URL that is not relative or misses the `<base>` tag, and when the build contains Font Awesome's icons. It does not check the links in templates.
 
 `npm run dev` runs the app against a server, and serves the demo page of the player. [README.md](README.md) describes both.
 
