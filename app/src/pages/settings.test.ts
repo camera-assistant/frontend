@@ -106,6 +106,24 @@ test("shows the new value when a camera is changed", async () => {
   expect(rows()).toEqual([["Front door", "Off"]]);
 });
 
+test("gives an open dialog the camera as it is now", async () => {
+  await answer([garden]);
+  find("li button")?.click();
+  await page.updateComplete;
+
+  const changed: Camera = {
+    ...garden,
+    recording: { ...garden.recording, streams: ["main", "sub"] },
+  };
+  await server.connection.sendEvent({
+    event: "camera_updated",
+    data: { id: "garden" },
+  });
+  await answer([changed]);
+
+  expect(find("ca-recording-dialog")).toMatchObject({ camera: changed });
+});
+
 test("offers to try again when the server cannot send the cameras", async () => {
   await server.connection.fail("internal_error", "Registry unavailable");
   await page.updateComplete;

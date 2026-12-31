@@ -122,8 +122,8 @@ export class CaPageSettings extends LitElement {
     `,
   ];
 
-  /** The camera that the dialog is open for. */
-  @state() private _camera?: Camera;
+  /** The id of the camera that the dialog is open for. */
+  @state() private _cameraId?: string;
   private readonly _list = new CameraList(this);
 
   protected override render() {
@@ -158,6 +158,7 @@ export class CaPageSettings extends LitElement {
         </ca-empty-state>
       `;
     }
+    const camera = cameras.find(({ id }) => id === this._cameraId);
     return html`
       <section class="card">
         <h2>${localize("settings.recording")}</h2>
@@ -166,11 +167,11 @@ export class CaPageSettings extends LitElement {
         </ul>
       </section>
       ${
-        this._camera
+        camera
           ? html`
               <ca-recording-dialog
-                .camera=${this._camera}
-                @ca-close=${() => (this._camera = undefined)}
+                .camera=${camera}
+                @ca-close=${() => (this._cameraId = undefined)}
               ></ca-recording-dialog>
             `
           : nothing
@@ -181,7 +182,7 @@ export class CaPageSettings extends LitElement {
   private _renderCamera(camera: Camera) {
     return html`
       <li>
-        <button @click=${() => (this._camera = camera)}>
+        <button @click=${() => (this._cameraId = camera.id)}>
           <span class="icon">
             <wa-icon src=${iconSource(mdiVideoOutline)}></wa-icon>
           </span>
