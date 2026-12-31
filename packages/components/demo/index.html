@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Player demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 16px;
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+      }
+      [aria-current] {
+        font-weight: bold;
+      }
+    </style>
+    <script type="module" src="./demo.ts"></script>
+  </head>
+  <body>
+    <h1>Player demo</h1>
+    <nav></nav>
+    <p>Position: <output>0.0</output> s</p>
+    <ca-player></ca-player>
+    <h2>Events</h2>
+    <ol></ol>
+  </body>
+</html>

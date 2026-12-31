@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { baseHrefPlugin } from "./scripts/base-href.ts";
 import { fontAwesomeCheck } from "./scripts/font-awesome-check.ts";
+import { playerDemoPlugin } from "./scripts/player-demo.ts";
 
 const server = process.env.CA_SERVER ?? "http://127.0.0.1:18557";
 
@@ -9,7 +10,7 @@ export default defineConfig({
   root: "app",
   // Relative URLs, so the app also works under a path prefix.
   base: "./",
-  plugins: [baseHrefPlugin(), fontAwesomeCheck()],
+  plugins: [baseHrefPlugin(), fontAwesomeCheck(), playerDemoPlugin()],
   resolve: {
     alias: [
       {

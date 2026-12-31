@@ -6,7 +6,7 @@ It talks to the [Camera Assistant server](https://github.com/camera-assistant/ca
 
 ## Status
 
-The project has just started. The repository holds the project setup, the API client, the frame of the app (navigation, theme and sign-in) and the page to manage cameras. The other pages are still empty. There is nothing to install yet.
+The project has just started. The repository holds the project setup, the API client, the video player, the frame of the app (navigation, theme and sign-in) and the page to manage cameras. The other pages are still empty. There is nothing to install yet.
 
 The plan and the open tasks are in the [backlog](https://github.com/camera-assistant/backlog).
 
@@ -48,6 +48,12 @@ CA_SERVER=http://127.0.0.1:18557 npm run dev
 ### The server's schema
 
 The types in `packages/api/src/schema.ts` are a copy of the server's schema. To update them, run `npm run sync-schema -- <path to a server checkout>`. Do not edit the file by hand.
+
+### The player
+
+`<ca-player>` in `packages/components` plays a recording from an HLS or an MP4 address. It uses the browser's own HLS in Safari and [hls.js](https://github.com/video-dev/hls.js) elsewhere. To try it on its own, run `npm run dev` and open `/demo/` on the address that Vite prints.
+
+The demo page plays a small test stream in the shape of the server's recordings, from `packages/components/demo/stream`. To make it again, run `npm run make-test-stream`. This needs [FFmpeg](https://ffmpeg.org/) with `libx264` and `libx265`.
 
 ## How the server picks up the build
 
